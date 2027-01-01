@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAYRIN Paints & Gypsum Centre - Cloud & Mobile POS</title>
+<style>
+  :root {
+    --primary: #1b4332;
+    --primary-light: #2d6a4f;
+    --accent: #d97706;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --success: #059669;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+  header { background: var(--primary); color: #fff; padding: 14px 16px; }
+  header h1 { font-size: 1.15rem; letter-spacing: 0.5px; }
+  header p { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+  .status-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 6px 10px; border-radius: 6px; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; margin-right: 5px; }
+  .status-dot.online { background: #34d399; }
+  .cashier-input { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 3px 8px; border-radius: 4px; width: 120px; font-size: 0.8rem; }
+  .cashier-input::placeholder { color: rgba(255,255,255,0.7); }
+  .top-nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border); }
+  .nav-btn { background: #f9fafb; border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--text); }
+  .nav-btn:hover { background: #eef2ff; }
+  .nav-btn.zreport { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .main-grid { display: grid; grid-template-columns: 1fr 360px; gap: 14px; padding: 14px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 820px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .cart-panel.hidden-mobile, .items-panel.hidden-mobile { display: none; }
+  }
+  .panel { background: var(--card); border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .cat-tab { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); background: #f9fafb; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+  .cat-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .search-box { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; }
+  .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .item-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; transition: 0.15s; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+  .item-card:hover { border-color: var(--primary-light); background: #f0fdf4; }
+  .item-card.out { opacity: 0.5; cursor: not-allowed; }
+  .item-name { font-weight: 600; font-size: 0.88rem; margin-bottom: 4px; }
+  .item-cat { font-size: 0.72rem; color: var(--muted); }
+  .item-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--primary); }
+  .stock-badge { font-size: 0.7rem; background: #e5e7eb; color: #374151; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; }
+  .clear-btn { background: none; border: none; color: var(--danger); font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+  .cart-list { max-height: 240px; overflow-y: auto; margin-bottom: 12px; }
+  .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem; }
+  .qty-controls { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 24px; height: 24px; border: 1px solid var(--border); background: #f9fafb; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  .section-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin: 8px 0 4px; text-transform: uppercase; }
+  .tier-group, .pay-group { display: grid; grid-template-columns: 1fr; gap: 5px; margin-bottom: 8px; }
+  .option-btn { text-align: left; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: #f9fafb; font-size: 0.82rem; cursor: pointer; font-weight: 500; }
+  .option-btn.active { background: #ecfdf5; border-color: var(--success); color: #065f46; font-weight: 700; }
+  .form-input { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; margin-bottom: 8px; }
+  .totals-box { background: #f9fafb; padding: 10px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 10px; }
+  .totals-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .totals-row.grand { font-size: 1.05rem; font-weight: 800; color: var(--primary); border-top: 1px solid var(--border); padding-top: 6px; margin-top: 4px; }
+  .checkout-btn { width: 100%; background: var(--success); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+  .checkout-btn:hover { background: #047857; }
+  .mobile-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 8px; gap: 8px; z-index: 50; }
+  @media (max-width: 820px) { .mobile-bar { display: flex; } }
+  .mob-tab { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; background: #f3f4f6; cursor: pointer; }
+  .mob-tab.active { background: var(--primary); color: #fff; }
+  /* Modals */
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; padding: 12px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 10px; width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto; padding: 18px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+  .close-modal { background: none; border: none; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+  .stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat-card { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px; border-radius: 8px; text-align: center; }
+  .stat-card span { display: block; font-size: 0.75rem; color: var(--muted); }
+  .stat-card strong { font-size: 1rem; color: var(--primary); }
+  .btn-sm { padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border); background: #f9fafb; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin: 2px; }
+  .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-sm.warn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .btn-sm.danger { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px; text-align: left; }
+  .receipt-preview { font-family: "Courier New", monospace; background: #fff; border: 1px dashed #333; padding: 14px; font-size: 0.82rem; white-space: pre-wrap; margin-bottom: 12px; }
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>JAYRIN PAINTS & GYPSUM CENTRE</h1>
+  <p>Vibrant Color, Structured Quality, Perfect Spaces.</p>
+  <div class="status-bar">
+    <div><span id="syncDot" class="status-dot"></span><span id="syncText">Connecting Live...</span></div>
+    <div><strong>Sales Day:</strong> <span id="activeDateDisplay">--</span></div>
+    <div><strong>Cashier:</strong> <input type="text" id="cashierName" class="cashier-input" placeholder="Enter name"></div>
+  </div>
+</header>
+
+<div class="top-nav">
+  <button class="nav-btn" onclick="openModal('reportsModal')">📊 Reports & Exports</button>
+  <button class="nav-btn" onclick="openModal('stockModal')">📦 Stock & Prices</button>
+  <button class="nav-btn" onclick="openModal('zHistoryModal')">🧾 Saved Z-Reports</button>
+  <button class="nav-btn" onclick="openModal('settingsModal')">⚙ Cloud & Shop</button>
+  <button class="nav-btn zreport" onclick="generateZReport()">🔒 End Shift (Z-Report)</button>
+</div>
+
+<div class="main-grid">
+  <!-- Items Section -->
+  <div class="panel items-panel" id="itemsPanel">
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab active" onclick="filterCat('All', this)">All</button>
+      <button class="cat-tab" onclick="filterCat('Paints', this)">Paints</button>
+      <button class="cat-tab" onclick="filterCat('Gypsum', this)">Gypsum</button>
+      <button class="cat-tab" onclick="filterCat('Tinting', this)">Tinting</button>
+      <button class="cat-tab" onclick="filterCat('Delivery', this)">Delivery</button>
+      <button class="cat-tab" onclick="filterCat('Accessories', this)">Accessories</button>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Search paints, gypsum, accessories..." oninput="renderItems()">
+    <div class="items-grid" id="itemsGrid"></div>
+  </div>
+
+  <!-- Cart Section -->
+  <div class="panel cart-panel hidden-mobile" id="cartPanel">
+    <div class="cart-header">
+      <h3>Current Sale</h3>
+      <button class="clear-btn" onclick="clearCart()">Clear</button>
+    </div>
+    <div class="cart-list" id="cartList">
+      <p style="color:var(--muted); font-size:0.85rem; text-align:center; padding:16px 0;">Tap items to add to sale</p>
+    </div>
+
+    <div class="section-label">Customer Tier</div>
+    <div class="tier-group">
+      <button class="option-btn active" id="tier0" onclick="selectTier(0, false)">Walk-In Retail (0%)</button>
+      <button class="option-btn" id="tier5" onclick="selectTier(5, true)">Painter / Fundi (-5%) [PIN]</button>
+      <button class="option-btn" id="tier10" onclick="selectTier(10, true)">Contractor / Bulk (-10%) [PIN]</button>
+    </div>
+
+    <div class="section-label">Payment Method</div>
+    <div class="pay-group">
+      <button class="option-btn active" id="payMpesa" onclick="selectPay('M-Pesa Till / Paybill', false)">M-Pesa Till / Paybill</button>
+      <button class="option-btn" id="payCash" onclick="selectPay('Cash Payment', false)">Cash Payment</button>
+      <button class="option-btn" id="payBank" onclick="selectPay('Bank Transfer / EFT', false)">Bank Transfer / EFT</button>
+      <button class="option-btn" id="payCredit" onclick="selectPay('Approved Credit', true)">Approved Credit [PIN]</button>
+    </div>
+
+    <input type="text" id="customerRef" class="form-input" placeholder="Customer Name / Ref (Optional)">
+    <input type="number" id="amountTendered" class="form-input" placeholder="Amount Tendered (KES)" oninput="updateTotals()">
+
+    <div class="totals-box">
+      <div class="totals-row"><span>Subtotal:</span><span id="subTotalText">KES 0</span></div>
+      <div class="totals-row"><span>Discount:</span><span id="discountText">KES 0</span></div>
+      <div class="totals-row"><span>Change Due:</span><span id="changeDueText">KES 0</span></div>
+      <div class="totals-row grand"><span>TOTAL:</span><span id="grandTotalText">KES 0</span></div>
+    </div>
+
+    <button class="checkout-btn" onclick="completeSale()">✅ Complete & Print Receipt</button>
+  </div>
+</div>
+
+<!-- Mobile Bottom Switcher -->
+<div class="mobile-bar">
+  <button class="mob-tab active" id="mobItemsBtn" onclick="switchMobileView('items')">🏪 Items</button>
+  <button class="mob-tab" id="mobCartBtn" onclick="switchMobileView('cart')">🛒 Cart (<span id="mobCartCount">0</span>)</button>
+</div>
+
+<!-- Reports Modal -->
+<div class="modal-backdrop" id="reportsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📊 Sales Summary & Downloadable Reports</h3>
+      <button class="close-modal" onclick="closeModal('reportsModal')">✕</button>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-card"><span>Today's Active Sales</span><strong id="statToday">KES 0</strong></div>
+      <div class="stat-card"><span>Last 7 Days (Weekly)</span><strong id="statWeek">KES 0</strong></div>
+      <div class="stat-card"><span>This Month (Monthly)</span><strong id="statMonth">KES 0</strong></div>
+    </div>
+    <h4>Download Excel-Compatible CSV Reports</h4>
+    <div style="margin:8px 0;">
+      <button class="btn-sm primary" onclick="exportCSV('today')">⬇ Today's Sales</button>
+      <button class="btn-sm" onclick="exportCSV('week')">⬇ Weekly Sales (Last 7 Days)</button>
+      <button class="btn-sm" onclick="exportCSV('month')">⬇ Monthly Sales (Current Month)</button>
+      <button class="btn-sm" onclick="exportCSV('all')">⬇ Full Sales Archive</button>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0;">
+      <input type="date" id="csvFrom" class="form-input" style="width:auto; margin:0;">
+      <input type="date" id="csvTo" class="form-input" style="width:auto; margin:0;">
+      <button class="btn-sm" onclick="exportCSV('range')">⬇ Download Selected Date Range</button>
+    </div>
+    <h4 style="margin-top:12px;">Recent Transactions (Archive)</h4>
+    <div style="max-height:220px; overflow-y:auto;">
+      <table>
+        <thead><tr><th>Date/Time</th><th>Receipt</th><th>Method</th><th>Total (KES)</th></tr></thead>
+        <tbody id="archiveTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Modal -->
+<div class="modal-backdrop" id="stockModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📦 Stock & Price Manager</h3>
+      <button class="close-modal" onclick="closeModal('stockModal')">✕</button>
+    </div>
+    <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap:6px; margin-bottom:10px;">
+      <input type="text" id="newItemName" class="form-input" style="margin:0;" placeholder="Item Name">
+      <select id="newItemCat" class="form-input" style="margin:0;">
+        <option value="Paints">Paints</option>
+        <option value="Gypsum">Gypsum</option>
+        <option value="Tinting">Tinting</option>
+        <option value="Delivery">Delivery</option>
+        <option value="Accessories">Accessories</option>
+      </select>
+      <input type="number" id="newItemPrice" class="form-input" style="margin:0;" placeholder="Price (KES)">
+      <input type="number" id="newItemStock" class="form-input" style="margin:0;" placeholder="Stock">
+      <button class="btn-sm primary" onclick="addStockItem()">+ Add</button>
+    </div>
+    <div style="max-height:300px; overflow-y:auto;">
+      <table>
+        <thead><tr><th>Item</th><th>Cat</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+        <tbody id="stockTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Saved Z-Reports Modal -->
+<div class="modal-backdrop" id="zHistoryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🧾 Saved Z-Report History</h3>
+      <div>
+        <button class="btn-sm danger" onclick="clearZHistory()">Clear History</button>
+        <button class="close-modal" onclick="closeModal('zHistoryModal')">✕</button>
+      </div>
+    </div>
+    <div id="zHistoryList"></div>
+  </div>
+</div>
+
+<!-- Cloud & Shop Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>⚙ Real-Time Cloud Sync & Shop Settings</h3>
+      <button class="close-modal" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+      <strong>Daily Auto-Reset Active:</strong> Each new calendar day automatically starts a fresh sales counter and archives any unclosed shift from the previous day without affecting inventory or historical reports.
+    </p>
+    <div class="section-label">Firebase Realtime Database URL</div>
+    <input type="text" id="cfgFirebaseUrl" class="form-input">
+    <div class="section-label">Branch / Store ID</div>
+    <input type="text" id="cfgBranchId" class="form-input">
+    <div class="section-label">Admin PIN (Default: 1234)</div>
+    <input type="password" id="cfgAdminPin" class="form-input">
+    <div class="section-label">Shop Name</div>
+    <input type="text" id="cfgShopName" class="form-input">
+    <div class="section-label">Phones</div>
+    <input type="text" id="cfgPhones" class="form-input">
+    <div class="section-label">Address / P.O. Box</div>
+    <input type="text" id="cfgAddress" class="form-input">
+    <div class="section-label">Email</div>
+    <input type="text" id="cfgEmail" class="form-input">
+
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+      <button class="btn-sm primary" onclick="saveSettings()">💾 Save & Connect Live Sync</button>
+      <button class="btn-sm" onclick="pullFromCloud()">🔄 Force Pull from Cloud</button>
+      <button class="btn-sm warn" onclick="manualNewDayReset()">🌅 Start Fresh Day Counter [PIN]</button>
+      <button class="btn-sm danger" onclick="factoryReset()">⚠ Reset System [PIN]</button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt / Z-Report Print Modal -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h3 id="receiptModalTitle">Receipt</h3>
+      <button class="close-modal" onclick="closeModal('receiptModal')">✕</button>
+    </div>
+    <div class="receipt-preview" id="printArea"></div>
+    <button class="checkout-btn" onclick="window.print()">🖨 Print Document</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_FIREBASE_URL = "https://jayrin-pos-default-rtdb.europe-west1.firebasedatabase.app/";
+
+const DEFAULT_ITEMS = [
+  { id: 1, name: "Crown Covermatt Emulsion 20L", cat: "Paints", price: 6800, stock: 25 },
+  { id: 2, name: "Crown Silk Vinyl 20L", cat: "Paints", price: 12500, stock: 18 },
+  { id: 3, name: "Duracoat Vinyl Matt 20L", cat: "Paints", price: 11800, stock: 15 },
+  { id: 4, name: "Crown Super Gloss 4L", cat: "Paints", price: 2950, stock: 30 },
+  { id: 5, name: "Undercoat White 4L", cat: "Paints", price: 1850, stock: 22 },
+  { id: 6, name: "Gypsum Board Standard 9mm", cat: "Gypsum", price: 1050, stock: 80 },
+  { id: 7, name: "Gypsum Board Moisture Resistant", cat: "Gypsum", price: 1450, stock: 40 },
+  { id: 8, name: "Gypsum Powder / Filler 25kg", cat: "Gypsum", price: 1600, stock: 35 },
+  { id: 9, name: "Steel Studs / Channels (Length)", cat: "Gypsum", price: 320, stock: 120 },
+  { id: 10, name: "Computerized Color Tinting (Light)", cat: "Tinting", price: 350, stock: 999 },
+  { id: 11, name: "Computerized Color Tinting (Deep)", cat: "Tinting", price: 750, stock: 999 },
+  { id: 12, name: "Local Delivery (Within Kiambu/Ruaka)", cat: "Delivery", price: 500, stock: 999 },
+  { id: 13, name: "Paint Roller 9-inch + Tray", cat: "Accessories", price: 650, stock: 45 },
+  { id: 14, name: "Paint Brush 3-inch", cat: "Accessories", price: 250, stock: 60 },
+  { id: 15, name: "Masking Tape 2-inch", cat: "Accessories", price: 180, stock: 90 },
+  { id: 16, name: "Gypsum Screws (Box)", cat: "Accessories", price: 450, stock: 50 }
+];
+
+let state = {
+  items: JSON.parse(localStorage.getItem('jayrin_items')) || DEFAULT_ITEMS,
+  activeShiftSales: JSON.parse(localStorage.getItem('jayrin_active_shift')) || [],
+  salesArchive: JSON.parse(localStorage.getItem('jayrin_archive')) || [],
+  zReports: JSON.parse(localStorage.getItem('jayrin_zreports')) || [],
+  dailyReceiptSeq: parseInt(localStorage.getItem('jayrin_daily_seq') || '1', 10),
+  lastActiveDate: localStorage.getItem('jayrin_last_date') || getTodayStr(),
+  settings: JSON.parse(localStorage.getItem('jayrin_settings')) || {
+    firebaseUrl: DEFAULT_FIREBASE_URL,
+    branchId: "jayrin_main_counter",
+    adminPin: "1234",
+    shopName: "JAYRIN PAINTS & GYPSUM CENTRE",
+    phones: "+254 736 299 090 / +254 751 827 542",
+    address: "P.O. Box 1378 - 00900 Kiambu",
+    email: "jayrincompany@gmail.com"
+  }
+};
+
+// Always ensure the hardcoded Firebase URL is populated if blank
+if (!state.settings.firebaseUrl) {
+  state.settings.firebaseUrl = DEFAULT_FIREBASE_URL;
+}
+
+let cart = [];
+let currentCat = 'All';
+let discountPct = 0;
+let paymentMethod = 'M-Pesa Till / Paybill';
+
+function getTodayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getCompactDateStr() {
+  return getTodayStr().replace(/-/g, '');
+}
+
+function checkDailyReset(silent = true) {
+  const today = getTodayStr();
+  document.getElementById('activeDateDisplay').textContent = today;
+
+  if (state.lastActiveDate && state.lastActiveDate !== today) {
+    // Archive any unclosed sales from the previous day so nothing is lost
+    if (state.activeShiftSales.length > 0) {
+      buildAndSaveZReport(state.activeShiftSales, `Auto-Closed (${state.lastActiveDate})`);
+    }
+    // Reset active daily shift sales and daily sequence counter to start fresh
+    state.activeShiftSales = [];
+    state.dailyReceiptSeq = 1;
+    state.lastActiveDate = today;
+    saveLocalState();
+    pushToCloud();
+    if (!silent) {
+      alert(`New day detected (${today}). Active sales counter has been reset to KES 0.`);
+    }
+  } else if (!state.lastActiveDate) {
+    state.lastActiveDate = today;
+    saveLocalState();
+  }
+}
+
+function manualNewDayReset() {
+  if (!verifyPin()) return;
+  if (!confirm("Start a fresh daily sales counter? Any current active shift sales will be archived into a Z-Report first, and Today's Active Sales will reset to KES 0.")) return;
+
+  if (state.activeShiftSales.length > 0) {
+    buildAndSaveZReport(state.activeShiftSales, `Manual Day Reset (${getTodayStr()})`);
+  }
+  state.activeShiftSales = [];
+  state.dailyReceiptSeq = 1;
+  state.lastActiveDate = getTodayStr();
+  saveLocalState();
+  pushToCloud();
+  updateStatsUI();
+  alert("Daily sales counter reset to KES 0 for a fresh start!");
+}
+
+function saveLocalState() {
+  localStorage.setItem('jayrin_items', JSON.stringify(state.items));
+  localStorage.setItem('jayrin_active_shift', JSON.stringify(state.activeShiftSales));
+  localStorage.setItem('jayrin_archive', JSON.stringify(state.salesArchive));
+  localStorage.setItem('jayrin_zreports', JSON.stringify(state.zReports));
+  localStorage.setItem('jayrin_daily_seq', String(state.dailyReceiptSeq));
+  localStorage.setItem('jayrin_last_date', state.lastActiveDate);
+  localStorage.setItem('jayrin_settings', JSON.stringify(state.settings));
+}
+
+function verifyPin() {
+  const entered = prompt("Enter Admin PIN:");
+  if (entered === null) return false;
+  if (entered === state.settings.adminPin) return true;
+  alert("Incorrect Admin PIN.");
+  return false;
+}
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderItems();
+}
+
+function renderItems() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const grid = document.getElementById('itemsGrid');
+  grid.innerHTML = '';
+
+  const filtered = state.items.filter(it => {
+    const matchCat = currentCat === 'All' || it.cat === currentCat;
+    const matchQ = it.name.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  filtered.forEach(it => {
+    const card = document.createElement('div');
+    card.className = 'item-card' + (it.stock <= 0 ? ' out' : '');
+    card.innerHTML = `
+      <div>
+        <div class="item-cat">${it.cat}</div>
+        <div class="item-name">${it.name}</div>
+      </div>
+      <div class="item-meta">
+        <span>KES ${it.price.toLocaleString()}</span>
+        <span class="stock-badge">${it.stock >= 900 ? 'Service' : 'Qty: ' + it.stock}</span>
+      </div>
+    `;
+    card.onclick = () => addToCart(it.id);
+    grid.appendChild(card);
+  });
+}
+
+function addToCart(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item || item.stock <= 0) return alert("Item out of stock.");
+  const existing = cart.find(c => c.id === id);
+  if (existing) {
+    if (existing.qty + 1 > item.stock) return alert("Exceeds available stock.");
+    existing.qty++;
+  } else {
+    cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+  }
+  renderCart();
+}
+
+function changeQty(id, delta) {
+  const idx = cart.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  const item = state.items.find(i => i.id === id);
+  const nextQty = cart[idx].qty + delta;
+  if (nextQty <= 0) {
+    cart.splice(idx, 1);
+  } else if (item && nextQty <= item.stock) {
+    cart[idx].qty = nextQty;
+  }
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  discountPct = 0;
+  paymentMethod = 'M-Pesa Till / Paybill';
+  document.getElementById('customerRef').value = '';
+  document.getElementById('amountTendered').value = '';
+  document.querySelectorAll('.tier-group .option-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tier0').classList.add('active');
+  document.querySelectorAll('.pay-group .option-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('payMpesa').classList.add('active');
+  renderCart();
+}
+
+function renderCart() {
+  const list = document.getElementById('cartList');
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('mobCartCount').textContent = count;
+
+  if (cart.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted); font-size:0.85rem; text-align:center; padding:16px 0;">Tap items to add to sale</p>';
+  } else {
+    list.innerHTML = cart.map(c => `
+      <div class="cart-row">
+        <div style="flex:1; padding-right:6px;">
+          <div style="font-weight:600;">${c.name}</div>
+          <div style="font-size:0.75rem; color:var(--muted);">KES ${c.price.toLocaleString()} x ${c.qty}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${c.id}, -1)">-</button>
+          <span>${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${c.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  updateTotals();
+}
+
+function selectTier(pct, needPin) {
+  if (needPin && !verifyPin()) return;
+  discountPct = pct;
+  document.querySelectorAll('.tier-group .option-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tier' + pct).classList.add('active');
+  updateTotals();
+}
+
+function selectPay(method, needPin) {
+  if (needPin && !verifyPin()) return;
+  paymentMethod = method;
+  document.querySelectorAll('.pay-group .option-btn').forEach(b => b.classList.remove('active'));
+  if (method.includes('M-Pesa')) document.getElementById('payMpesa').classList.add('active');
+  else if (method.includes('Cash')) document.getElementById('payCash').classList.add('active');
+  else if (method.includes('Bank')) document.getElementById('payBank').classList.add('active');
+  else document.getElementById('payCredit').classList.add('active');
+}
+
+function updateTotals() {
+  const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const disc = Math.round(sub * (discountPct / 100));
+  const total = sub - disc;
+  const tendered = parseFloat(document.getElementById('amountTendered').value) || 0;
+  const change = tendered > total ? tendered - total : 0;
+
+  document.getElementById('subTotalText').textContent = `KES ${sub.toLocaleString()}`;
+  document.getElementById('discountText').textContent = `KES ${disc.toLocaleString()}`;
+  document.getElementById('grandTotalText').textContent = `KES ${total.toLocaleString()}`;
+  document.getElementById('changeDueText').textContent = `KES ${change.toLocaleString()}`;
+  return { sub, disc, total, tendered, change };
+}
+
+function completeSale() {
+  checkDailyReset(true);
+  if (cart.length === 0) return alert("Cart is empty.");
+  const { sub, disc, total, tendered, change } = updateTotals();
+  const receiptNo = `${getCompactDateStr()}-${String(state.dailyReceiptSeq).padStart(3, '0')}`;
+  const now = new Date();
+  const dateStr = getTodayStr();
+  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const cashier = document.getElementById('cashierName').value.trim() || "Counter Staff";
+  const custRef = document.getElementById('customerRef').value.trim() || "Walk-In";
+
+  // Deduct stock
+  cart.forEach(c => {
+    const it = state.items.find(i => i.id === c.id);
+    if (it && it.stock < 900) it.stock = Math.max(0, it.stock - c.qty);
+  });
+
+  const saleRecord = {
+    receiptNo,
+    date: dateStr,
+    time: timeStr,
+    timestamp: now.toISOString(),
+    cashier,
+    customer: custRef,
+    method: paymentMethod,
+    discountPct,
+    subtotal: sub,
+    discount: disc,
+    total,
+    items: JSON.parse(JSON.stringify(cart))
+  };
+
+  state.activeShiftSales.push(saleRecord);
+  state.salesArchive.unshift(saleRecord);
+  state.dailyReceiptSeq += 1;
+
+  saveLocalState();
+  pushToCloud();
+  renderItems();
+
+  // Format Receipt
+  let rText = `${state.settings.shopName}
+`;
+  rText += `Vibrant Color, Structured Quality, Perfect Spaces.
+`;
+  rText += `${state.settings.address}
+`;
+  rText += `Tel: ${state.settings.phones}
+`;
+  rText += `Email: ${state.settings.email}
+`;
+  rText += `----------------------------------------
+`;
+  rText += `Receipt: ${receiptNo}
+`;
+  rText += `Date: ${dateStr} ${timeStr}
+`;
+  rText += `Cashier: ${cashier}
+`;
+  rText += `Customer: ${custRef}
+`;
+  rText += `Payment: ${paymentMethod}
+`;
+  rText += `----------------------------------------
+`;
+  saleRecord.items.forEach(i => {
+    rText += `${i.name}
+  ${i.qty} x ${i.price.toLocaleString()} = ${(i.qty * i.price).toLocaleString()}
+`;
+  });
+  rText += `----------------------------------------
+`;
+  rText += `Subtotal:   KES ${sub.toLocaleString()}
+`;
+  if (disc > 0) rText += `Discount (${discountPct}%): -KES ${disc.toLocaleString()}
+`;
+  rText += `TOTAL:      KES ${total.toLocaleString()}
+`;
+  if (tendered > 0) {
+    rText += `Tendered:   KES ${tendered.toLocaleString()}
+`;
+    rText += `Change Due: KES ${change.toLocaleString()}
+`;
+  }
+  rText += `----------------------------------------
+`;
+  rText += `Thank you for shopping with JAYRIN!
+`;
+
+  document.getElementById('receiptModalTitle').textContent = `Receipt #${receiptNo}`;
+  document.getElementById('printArea').textContent = rText;
+  openModal('receiptModal');
+  clearCart();
+}
+
+function buildAndSaveZReport(salesList, labelOverride = null) {
+  const breakdown = {
+    'M-Pesa Till / Paybill': 0,
+    'Cash Payment': 0,
+    'Bank Transfer / EFT': 0,
+    'Approved Credit': 0
+  };
+  let grand = 0;
+  salesList.forEach(s => {
+    breakdown[s.method] = (breakdown[s.method] || 0) + s.total;
+    grand += s.total;
+  });
+
+  const zObj = {
+    id: 'Z-' + Date.now(),
+    date: getTodayStr(),
+    closedAt: new Date().toLocaleString(),
+    cashier: labelOverride || (document.getElementById('cashierName').value.trim() || "Counter Staff"),
+    txCount: salesList.length,
+    breakdown,
+    total: grand
+  };
+  state.zReports.unshift(zObj);
+  return zObj;
+}
+
+function generateZReport() {
+  if (state.activeShiftSales.length === 0) {
+    return alert("No active shift sales to close. The counter is already at KES 0.");
+  }
+  if (!confirm("Close current shift, print Z-Report, and reset Today's Active Sales counter to KES 0?")) return;
+
+  const zObj = buildAndSaveZReport(state.activeShiftSales);
+  state.activeShiftSales = [];
+  saveLocalState();
+  pushToCloud();
+  showZReportReceipt(zObj);
+}
+
+function showZReportReceipt(zObj) {
+  let zText = `${state.settings.shopName}
+`;
+  zText += `*** END-OF-SHIFT Z-REPORT ***
+`;
+  zText += `----------------------------------------
+`;
+  zText += `Closed At: ${zObj.closedAt}
+`;
+  zText += `Cashier:   ${zObj.cashier}
+`;
+  zText += `Receipts:  ${zObj.txCount}
+`;
+  zText += `----------------------------------------
+`;
+  zText += `M-Pesa Till/Paybill: KES ${(zObj.breakdown['M-Pesa Till / Paybill'] || 0).toLocaleString()}
+`;
+  zText += `Cash Payment:        KES ${(zObj.breakdown['Cash Payment'] || 0).toLocaleString()}
+`;
+  zText += `Bank Transfer / EFT: KES ${(zObj.breakdown['Bank Transfer / EFT'] || 0).toLocaleString()}
+`;
+  zText += `Approved Credit:     KES ${(zObj.breakdown['Approved Credit'] || 0).toLocaleString()}
+`;
+  zText += `----------------------------------------
+`;
+  zText += `SHIFT TOTAL:         KES ${zObj.total.toLocaleString()}
+`;
+  zText += `----------------------------------------
+`;
+  zText += `Active shift counter reset to KES 0.
+`;
+
+  document.getElementById('receiptModalTitle').textContent = `Z-Report (${zObj.date})`;
+  document.getElementById('printArea').textContent = zText;
+  openModal('receiptModal');
+}
+
+function updateStatsUI() {
+  const today = getTodayStr();
+  const now = new Date();
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const currentMonthPrefix = today.slice(0, 7);
+
+  const activeSum = state.activeShiftSales.reduce((s, x) => s + x.total, 0);
+  const weekSum = state.salesArchive.filter(x => new Date(x.timestamp) >= sevenDaysAgo).reduce((s, x) => s + x.total, 0);
+  const monthSum = state.salesArchive.filter(x => x.date.startsWith(currentMonthPrefix)).reduce((s, x) => s + x.total, 0);
+
+  document.getElementById('statToday').textContent = `KES ${activeSum.toLocaleString()}`;
+  document.getElementById('statWeek').textContent = `KES ${weekSum.toLocaleString()}`;
+  document.getElementById('statMonth').textContent = `KES ${monthSum.toLocaleString()}`;
+
+  const tbody = document.getElementById('archiveTableBody');
+  tbody.innerHTML = state.salesArchive.slice(0, 50).map(s => `
+    <tr>
+      <td>${s.date} ${s.time}</td>
+      <td>${s.receiptNo}</td>
+      <td>${s.method}</td>
+      <td><strong>${s.total.toLocaleString()}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function exportCSV(mode) {
+  const today = getTodayStr();
+  const now = new Date();
+  let rows = state.salesArchive;
+
+  if (mode === 'today') {
+    rows = rows.filter(r => r.date === today);
+  } else if (mode === 'week') {
+    const cutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    rows = rows.filter(r => new Date(r.timestamp) >= cutoff);
+  } else if (mode === 'month') {
+    rows = rows.filter(r => r.date.startsWith(today.slice(0, 7)));
+  } else if (mode === 'range') {
+    const f = document.getElementById('csvFrom').value;
+    const t = document.getElementById('csvTo').value;
+    if (!f || !t) return alert("Select both From and To dates.");
+    rows = rows.filter(r => r.date >= f && r.date <= t);
+  }
+
+  let csv = "Date,Time,Receipt,Cashier,Customer,Payment Method,Subtotal,Discount,Total (KES)
+";
+  rows.forEach(r => {
+    csv += `"${r.date}","${r.time}","${r.receiptNo}","${r.cashier}","${r.customer}","${r.method}",${r.subtotal},${r.discount},${r.total}
+`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `JAYRIN_Sales_${mode}_${today}.csv`;
+  link.click();
+}
+
+function renderStockManager() {
+  const tbody = document.getElementById('stockTableBody');
+  tbody.innerHTML = state.items.map(it => `
+    <tr>
+      <td>${it.name}</td>
+      <td>${it.cat}</td>
+      <td><input type="number" value="${it.price}" style="width:70px;" onchange="updateStockField(${it.id}, 'price', this.value)"></td>
+      <td><input type="number" value="${it.stock}" style="width:60px;" onchange="updateStockField(${it.id}, 'stock', this.value)"></td>
+      <td><button class="btn-sm danger" onclick="removeStockItem(${it.id})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function addStockItem() {
+  if (!verifyPin()) return;
+  const name = document.getElementById('newItemName').value.trim();
+  const cat = document.getElementById('newItemCat').value;
+  const price = parseFloat(document.getElementById('newItemPrice').value);
+  const stock = parseInt(document.getElementById('newItemStock').value, 10);
+  if (!name || isNaN(price) || isNaN(stock)) return alert("Enter valid name, price, and stock.");
+
+  state.items.push({ id: Date.now(), name, cat, price, stock });
+  document.getElementById('newItemName').value = '';
+  document.getElementById('newItemPrice').value = '';
+  document.getElementById('newItemStock').value = '';
+  saveLocalState();
+  pushToCloud();
+  renderStockManager();
+  renderItems();
+}
+
+function updateStockField(id, field, val) {
+  if (!verifyPin()) {
+    renderStockManager();
+    return;
+  }
+  const it = state.items.find(i => i.id === id);
+  if (it) {
+    it[field] = parseFloat(val) || 0;
+    saveLocalState();
+    pushToCloud();
+    renderItems();
+  }
+}
+
+function removeStockItem(id) {
+  if (!verifyPin()) return;
+  state.items = state.items.filter(i => i.id !== id);
+  saveLocalState();
+  pushToCloud();
+  renderStockManager();
+  renderItems();
+}
+
+function renderZHistory() {
+  const box = document.getElementById('zHistoryList');
+  if (state.zReports.length === 0) {
+    box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">No saved Z-Reports yet.</p>';
+    return;
+  }
+  box.innerHTML = state.zReports.map((z, idx) => `
+    <div style="border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <strong>${z.closedAt}</strong> (${z.txCount} receipts)<br>
+        <span style="font-size:0.8rem; color:var(--muted);">Cashier: ${z.cashier} | Total: KES ${z.total.toLocaleString()}</span>
+      </div>
+      <button class="btn-sm primary" onclick="reprintZ(${idx})">Reprint</button>
+    </div>
+  `).join('');
+}
+
+function reprintZ(idx) {
+  closeModal('zHistoryModal');
+  showZReportReceipt(state.zReports[idx]);
+}
+
+function clearZHistory() {
+  if (!verifyPin()) return;
+  if (!confirm("Delete all saved Z-Report history?")) return;
+  state.zReports = [];
+  saveLocalState();
+  pushToCloud();
+  renderZHistory();
+}
+
+function loadSettingsForm() {
+  document.getElementById('cfgFirebaseUrl').value = state.settings.firebaseUrl;
+  document.getElementById('cfgBranchId').value = state.settings.branchId;
+  document.getElementById('cfgAdminPin').value = state.settings.adminPin;
+  document.getElementById('cfgShopName').value = state.settings.shopName;
+  document.getElementById('cfgPhones').value = state.settings.phones;
+  document.getElementById('cfgAddress').value = state.settings.address;
+  document.getElementById('cfgEmail').value = state.settings.email;
+}
+
+function saveSettings() {
+  if (!verifyPin()) return;
+  state.settings.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim() || DEFAULT_FIREBASE_URL;
+  state.settings.branchId = document.getElementById('cfgBranchId').value.trim() || "jayrin_main_counter";
+  state.settings.adminPin = document.getElementById('cfgAdminPin').value.trim() || "1234";
+  state.settings.shopName = document.getElementById('cfgShopName').value.trim();
+  state.settings.phones = document.getElementById('cfgPhones').value.trim();
+  state.settings.address = document.getElementById('cfgAddress').value.trim();
+  state.settings.email = document.getElementById('cfgEmail').value.trim();
+  saveLocalState();
+  pushToCloud();
+  alert("Settings saved & connected to Firebase.");
+}
+
+function factoryReset() {
+  if (!verifyPin()) return;
+  if (!confirm("Reset entire system to defaults? This clears sales, Z-reports, and resets stock.")) return;
+  localStorage.clear();
+  location.reload();
+}
+
+function getFirebaseEndpoint() {
+  let base = (state.settings.firebaseUrl || DEFAULT_FIREBASE_URL).trim();
+  if (!base.endsWith('/')) base += '/';
+  return `${base}pos_branches/${encodeURIComponent(state.settings.branchId)}.json`;
+}
+
+async function pushToCloud() {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  try {
+    const res = await fetch(getFirebaseEndpoint(), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: state.items,
+        activeShiftSales: state.activeShiftSales,
+        salesArchive: state.salesArchive,
+        zReports: state.zReports,
+        dailyReceiptSeq: state.dailyReceiptSeq,
+        lastActiveDate: state.lastActiveDate,
+        updatedAt: new Date().toISOString()
+      })
+    });
+    if (res.ok) {
+      dot.classList.add('online');
+      txt.textContent = "Live Cloud Synced";
+    } else {
+      dot.classList.remove('online');
+      txt.textContent = "Cloud Sync Error";
+    }
+  } catch (e) {
+    dot.classList.remove('online');
+    txt.textContent = "Offline Mode (Saved Locally)";
+  }
+}
+
+async function pullFromCloud() {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  try {
+    const res = await fetch(getFirebaseEndpoint());
+    if (!res.ok) throw new Error("Fetch failed");
+    const data = await res.json();
+    if (data) {
+      if (data.items) state.items = data.items;
+      if (data.activeShiftSales) state.activeShiftSales = data.activeShiftSales;
+      if (data.salesArchive) state.salesArchive = data.salesArchive;
+      if (data.zReports) state.zReports = data.zReports;
+      if (data.dailyReceiptSeq) state.dailyReceiptSeq = data.dailyReceiptSeq;
+      if (data.lastActiveDate) state.lastActiveDate = data.lastActiveDate;
+      checkDailyReset(true);
+      saveLocalState();
+      renderItems();
+      updateStatsUI();
+    } else {
+      await pushToCloud();
+    }
+    dot.classList.add('online');
+    txt.textContent = "Live Cloud Synced";
+  } catch (e) {
+    dot.classList.remove('online');
+    txt.textContent = "Offline Mode (Saved Locally)";
+  }
+}
+
+function openModal(id) {
+  checkDailyReset(true);
+  if (id === 'reportsModal') updateStatsUI();
+  if (id === 'stockModal') {
+    if (!verifyPin()) return;
+    renderStockManager();
+  }
+  if (id === 'zHistoryModal') renderZHistory();
+  if (id === 'settingsModal') loadSettingsForm();
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function switchMobileView(view) {
+  const itemsP = document.getElementById('itemsPanel');
+  const cartP = document.getElementById('cartPanel');
+  const bItems = document.getElementById('mobItemsBtn');
+  const bCart = document.getElementById('mobCartBtn');
+  if (view === 'items') {
+    itemsP.classList.remove('hidden-mobile');
+    cartP.classList.add('hidden-mobile');
+    bItems.classList.add('active');
+    bCart.classList.remove('active');
+  } else {
+    itemsP.classList.add('hidden-mobile');
+    cartP.classList.remove('hidden-mobile');
+    bCart.classList.add('active');
+    bItems.classList.remove('active');
+  }
+}
+
+// Initialize POS
+checkDailyReset(true);
+renderItems();
+renderCart();
+pullFromCloud();
+// Check every 60 seconds in case the POS stays open past midnight
+setInterval(() => checkDailyReset(true), 60000);
+</script>
+</body>
+</html>
