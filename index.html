@@ -993,7 +993,7 @@ async function getFirebaseEndpoint() {
 
 
 async function pushToCloud() {
-
+  const dot = document.getElementById('syncDot');
   const txt = document.getElementById('syncText');
   try {
     const endpoint = await getFirebaseEndpoint();
@@ -1001,27 +1001,28 @@ async function pushToCloud() {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        items: state.items,
-        activeShiftSales: state.activeShiftSales,
-        salesArchive: state.salesArchive,
-        zReports: state.zReports,
-        dailyReceiptSeq: state.dailyReceiptSeq,
-        lastActiveDate: state.lastActiveDate,
+        items: state.items || [],
+        activeShiftSales: state.activeShiftSales || [],
+        salesArchive: state.salesArchive || [],
+        zReports: state.zReports || [],
+        dailyReceiptSeq: Math.max(1, Number(state.dailyReceiptSeq) || 1),
+        lastActiveDate: state.lastActiveDate || getTodayStr(),
         updatedAt: new Date().toISOString()
       })
     });
     if (res.ok) {
-      dot.classList.add('online');
-      txt.textContent = "Live Cloud Synced";
+      if (dot) dot.classList.add('online');
+      if (txt) txt.textContent = "Live Cloud Synced";
     } else {
-      dot.classList.remove('online');
-      txt.textContent = "Cloud Sync Error";
+      if (dot) dot.classList.remove('online');
+      if (txt) txt.textContent = "Cloud Sync Error";
     }
   } catch (e) {
-    dot.classList.remove('online');
-    txt.textContent = "Offline Mode (Saved Locally)";
+    if (dot) dot.classList.remove('online');
+    if (txt) txt.textContent = "Offline Mode (Saved Locally)";
   }
 }
+
 
 async function pullFromCloud() {
   const dot = document.getElementById('syncDot');
