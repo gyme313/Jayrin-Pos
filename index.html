@@ -900,8 +900,9 @@ async function getFirebaseAuthToken() {
   if (!FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("PASTE_")) return "";
   if (firebaseIdToken && Date.now() < firebaseTokenExpiry) return firebaseIdToken;
   try {
-    const res = await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
-      method: "POST",
+    const authUrl = "https://googleapis.com" + encodeURIComponent(FIREBASE_API_KEY);
+    const res = await fetch(authUrl, {
+
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ returnSecureToken: true })
     });
