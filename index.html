@@ -1069,12 +1069,13 @@ async function pullFromCloud() {
 
     if (data) {
 
-      if (data.items) state.items = data.items;
-      if (data.activeShiftSales) state.activeShiftSales = data.activeShiftSales;
-      if (data.salesArchive) state.salesArchive = data.salesArchive;
-      if (data.zReports) state.zReports = data.zReports;
+       if (data.items) state.items = data.items;
+      state.activeShiftSales = data.activeShiftSales || [];
+      state.salesArchive = data.salesArchive || [];
+      state.zReports = data.zReports || [];
       if (data.dailyReceiptSeq) state.dailyReceiptSeq = data.dailyReceiptSeq;
       if (data.lastActiveDate) state.lastActiveDate = data.lastActiveDate;
+
       checkDailyReset(true);
       saveLocalState();
       renderItems();
