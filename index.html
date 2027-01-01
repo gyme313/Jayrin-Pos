@@ -903,29 +903,83 @@ function factoryReset() {
   location.reload();
 }
 const FIREBASE_API_KEY = "AIzaSyCiQjXQ1WmwmouuNY6wGSLV74UevLWL3hY";
-let firebaseIdToken = "";
-let firebaseTokenExpiry = 0;
+let firebaseIdToken = localStorage.getItem("jayrin_id_token") || "";
+let firebaseRefreshToken = localStorage.getItem("jayrin_refresh_token") || "";
+let firebaseTokenExpiry = Number(localStorage.getItem("jayrin_token_expiry") || 0);
 
-async function getFirebaseAuthToken() {
-  if (!FIREBASE_API_KEY) return "";
-  if (firebaseIdToken && Date.now() < firebaseTokenExpiry) return firebaseIdToken;
+function showAuthOverlay(msg = "") {
+  const overlay = document.getElementById("posAuthOverlay");
+  const errEl = document.getElementById("authErrorMsg");
+  if (overlay) overlay.style.display = "flex";
+  if (errEl) {
+    errEl.textContent = msg;
+    errEl.style.display = msg ? "block" : "none";
+  }
+}
+
+function hideAuthOverlay() {
+  const overlay = document.getElementById("posAuthOverlay");
+  if (overlay) overlay.style.display = "none";
+}
+
+async function submitPosLogin() {
+  const email = (document.getElementById("authEmailInput").value || "").trim();
+  const password = document.getElementById("authPassInput").value || "";
+  if (!email || !password) return showAuthOverlay("Enter both store email and password.");
+
   try {
     const authHost = ["identitytoolkit", "googleapis", "com"].join(".");
-    const authUrl = `https://${authHost}/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
-    const res = await fetch(authUrl, {
+    const res = await fetch(`https://${authHost}/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ returnSecureToken: true })
+      body: JSON.stringify({ email, password, returnSecureToken: true })
     });
     const data = await res.json();
-    if (data.idToken) {
-      firebaseIdToken = data.idToken;
-      firebaseTokenExpiry = Date.now() + (Number(data.expiresIn || 3600) - 120) * 1000;
-      return firebaseIdToken;
+    if (!res.ok || !data.idToken) {
+      return showAuthOverlay("Invalid store email or password.");
     }
+    firebaseIdToken = data.idToken;
+    firebaseRefreshToken = data.refreshToken || "";
+    firebaseTokenExpiry = Date.now() + (Number(data.expiresIn || 3600) - 120) * 1000;
+    localStorage.setItem("jayrin_id_token", firebaseIdToken);
+    localStorage.setItem("jayrin_refresh_token", firebaseRefreshToken);
+    localStorage.setItem("jayrin_token_expiry", String(firebaseTokenExpiry));
+    hideAuthOverlay();
+    await pullFromCloud();
   } catch (e) {
-    console.warn("Firebase anonymous auth failed:", e);
+    showAuthOverlay("Network error while signing in. Check internet connection.");
   }
+}
+
+async function getFirebaseAuthToken() {
+  if (firebaseIdToken && Date.now() < firebaseTokenExpiry) {
+    hideAuthOverlay();
+    return firebaseIdToken;
+  }
+  if (firebaseRefreshToken) {
+    try {
+      const tokenHost = ["securetoken", "googleapis", "com"].join(".");
+      const res = await fetch(`https://${tokenHost}/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(firebaseRefreshToken)}`
+      });
+      const data = await res.json();
+      if (res.ok && data.id_token) {
+        firebaseIdToken = data.id_token;
+        firebaseRefreshToken = data.refresh_token || firebaseRefreshToken;
+        firebaseTokenExpiry = Date.now() + (Number(data.expires_in || 3600) - 120) * 1000;
+        localStorage.setItem("jayrin_id_token", firebaseIdToken);
+        localStorage.setItem("jayrin_refresh_token", firebaseRefreshToken);
+        localStorage.setItem("jayrin_token_expiry", String(firebaseTokenExpiry));
+        hideAuthOverlay();
+        return firebaseIdToken;
+      }
+    } catch (e) {
+      console.warn("Token refresh failed:", e);
+    }
+  }
+  showAuthOverlay();
   return "";
 }
 
@@ -934,8 +988,9 @@ async function getFirebaseEndpoint() {
   if (!base.endsWith('/')) base += '/';
   const token = await getFirebaseAuthToken();
   const authQuery = token ? `?auth=${encodeURIComponent(token)}` : '';
-    return `${base}pos_branches/${encodeURIComponent(state.settings.branchId)}.json${authQuery}`;
+  return `${base}pos_branches/${encodeURIComponent(state.settings.branchId)}.json${authQuery}`;
 }
+
 
 async function pushToCloud() {
 
