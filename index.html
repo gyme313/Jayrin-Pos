@@ -984,12 +984,14 @@ async function getFirebaseAuthToken() {
 }
 
 async function getFirebaseEndpoint() {
-  let base = (state.settings.firebaseUrl || DEFAULT_FIREBASE_URL).trim();
+  let base = (state.settings.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\s+/g, '');
   if (!base.endsWith('/')) base += '/';
-  const token = await getFirebaseAuthToken();
+  const branch = (state.settings.branchId || 'jayrin_main_counter').trim().replace(/\s+/g, '_');
+  const token = (await getFirebaseAuthToken()).replace(/\s+/g, '');
   const authQuery = token ? `?auth=${encodeURIComponent(token)}` : '';
-  return `${base}pos_branches/${encodeURIComponent(state.settings.branchId)}.json${authQuery}`;
+  return `${base}pos_branches/${encodeURIComponent(branch)}.json${authQuery}`;
 }
+
 
 
 async function pushToCloud() {
