@@ -892,17 +892,18 @@ function factoryReset() {
   localStorage.clear();
   location.reload();
 }
-const FIREBASE_API_KEY = "PASTE_YOUR_WEB_API_KEY_HERE";
+const FIREBASE_API_KEY = "AIzaSyCiQjXQ1WmwmouuNY6wGSLV74UevLWL3hY";
 let firebaseIdToken = "";
 let firebaseTokenExpiry = 0;
 
 async function getFirebaseAuthToken() {
-  if (!FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("PASTE_")) return "";
+  if (!FIREBASE_API_KEY) return "";
   if (firebaseIdToken && Date.now() < firebaseTokenExpiry) return firebaseIdToken;
   try {
-    const authUrl = "https://googleapis.com" + encodeURIComponent(FIREBASE_API_KEY);
+    const authHost = ["identitytoolkit", "googleapis", "com"].join(".");
+    const authUrl = `https://${authHost}/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
     const res = await fetch(authUrl, {
-
+      method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ returnSecureToken: true })
     });
@@ -924,6 +925,8 @@ async function getFirebaseEndpoint() {
   const token = await getFirebaseAuthToken();
   const authQuery = token ? `?auth=${encodeURIComponent(token)}` : '';
   return `${base}pos_branches/${encodeURIComponent(state.settings.branchId)}.json${authQuery}`;
+}
+
 }
 
 async function pushToCloud() {
