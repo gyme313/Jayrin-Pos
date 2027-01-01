@@ -892,18 +892,45 @@ function factoryReset() {
   localStorage.clear();
   location.reload();
 }
+const FIREBASE_API_KEY = "PASTE_YOUR_WEB_API_KEY_HERE";
+let firebaseIdToken = "";
+let firebaseTokenExpiry = 0;
 
-function getFirebaseEndpoint() {
+async function getFirebaseAuthToken() {
+  if (!FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("PASTE_")) return "";
+  if (firebaseIdToken && Date.now() < firebaseTokenExpiry) return firebaseIdToken;
+  try {
+    const res = await fetch(`https://googleapis.com{FIREBASE_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (data.idToken) {
+      firebaseIdToken = data.idToken;
+      firebaseTokenExpiry = Date.now() + (Number(data.expiresIn || 3600) - 120) * 1000;
+      return firebaseIdToken;
+    }
+  } catch (e) {
+    console.warn("Firebase anonymous auth failed:", e);
+  }
+  return "";
+}
+
+async function getFirebaseEndpoint() {
   let base = (state.settings.firebaseUrl || DEFAULT_FIREBASE_URL).trim();
   if (!base.endsWith('/')) base += '/';
-  return `${base}pos_branches/${encodeURIComponent(state.settings.branchId)}.json`;
+  const token = await getFirebaseAuthToken();
+  const authQuery = token ? `?auth=${encodeURIComponent(token)}` : '';
+  return `${base}pos_branches/${encodeURIComponent(state.settings.branchId)}.json${authQuery}`;
 }
 
 async function pushToCloud() {
   const dot = document.getElementById('syncDot');
   const txt = document.getElementById('syncText');
   try {
-    const res = await fetch(getFirebaseEndpoint(), {
+    const endpoint = await getFirebaseEndpoint();
+    const res = await fetch(endpoint, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -933,7 +960,8 @@ async function pullFromCloud() {
   const dot = document.getElementById('syncDot');
   const txt = document.getElementById('syncText');
   try {
-    const res = await fetch(getFirebaseEndpoint());
+    const endpoint = await getFirebaseEndpoint();
+    const res = await fetch(endpoint);
     if (!res.ok) throw new Error("Fetch failed");
     const data = await res.json();
     if (data) {
@@ -955,6 +983,9 @@ async function pullFromCloud() {
   } catch (e) {
     dot.classList.remove('online');
     txt.textContent = "Offline Mode (Saved Locally)";
+  }
+}
+
   }
 }
 
