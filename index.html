@@ -836,15 +836,16 @@ function renderZHistory() {
     box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">No saved Z-Reports yet.</p>';
     return;
   }
-  box.innerHTML = state.zReports.map((z, idx) => `
+   box.innerHTML = state.zReports.map((z, idx) => `
     <div style="border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
       <div>
-        <strong>${z.closedAt}</strong> (${z.txCount} receipts)<br>
-        <span style="font-size:0.8rem; color:var(--muted);">Cashier: ${z.cashier} | Total: KES ${z.total.toLocaleString()}</span>
+        <strong>${z.closedAt || z.date || 'Closed Shift'}</strong> (${z.txCount ?? 0} receipts)<br>
+        <span style="font-size:0.8rem; color:var(--muted);">Cashier: ${z.cashier || 'N/A'} | Total: KES ${Number(z.total ?? z.grandTotal ?? z.netTotal ?? 0).toLocaleString()}</span>
       </div>
       <button class="btn-sm primary" onclick="reprintZ(${idx})">Reprint</button>
     </div>
   `).join('');
+
 }
 
 function reprintZ(idx) {
