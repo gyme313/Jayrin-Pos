@@ -1119,6 +1119,26 @@ renderCart();
 pullFromCloud();
 // Check every 60 seconds in case the POS stays open past midnight
 setInterval(() => checkDailyReset(true), 60000);
+  // Automatic background sync every 6 seconds + instant sync when switching back to tab
+let isBackgroundPulling = false;
+
+async function runBackgroundSync() {
+  if (isBackgroundPulling || document.hidden) return;
+  if (!firebaseIdToken && !firebaseRefreshToken) return;
+  isBackgroundPulling = true;
+  try {
+    await pullFromCloud();
+  } finally {
+    isBackgroundPulling = false;
+  }
+}
+
+setInterval(runBackgroundSync, 6000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) runBackgroundSync();
+});
+
 </script>
 </body>
 </html>
