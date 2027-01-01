@@ -763,11 +763,10 @@ function exportCSV(mode) {
     rows = rows.filter(r => r.date >= f && r.date <= t);
   }
 
-  let csv = "Date,Time,Receipt,Cashier,Customer,Payment Method,Subtotal,Discount,Total (KES)
-";
+   let csv = "Date,Time,Receipt,Cashier,Customer,Payment Method,Subtotal,Discount,Total (KES)\n";
   rows.forEach(r => {
-    csv += `"${r.date}","${r.time}","${r.receiptNo}","${r.cashier}","${r.customer}","${r.method}",${r.subtotal},${r.discount},${r.total}
-`;
+    csv += `"${r.date}","${r.time}","${r.receiptNo}","${r.cashier}","${r.customer}","${r.method}",${r.subtotal},${r.discount},${r.total}\n`;
+
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
