@@ -1025,11 +1025,15 @@ async function pushToCloud() {
 
 async function pullFromCloud() {
   const dot = document.getElementById('syncDot');
-   try {
+  const txt = document.getElementById('syncText');
+  try {
     const endpoint = await getFirebaseEndpoint();
     const res = await fetch(endpoint);
+    if (!res.ok) throw new Error("Fetch failed");
+    const data = await res.json();
 
     if (data) {
+
       if (data.items) state.items = data.items;
       if (data.activeShiftSales) state.activeShiftSales = data.activeShiftSales;
       if (data.salesArchive) state.salesArchive = data.salesArchive;
