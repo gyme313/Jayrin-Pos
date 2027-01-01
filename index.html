@@ -903,6 +903,20 @@ function factoryReset() {
   localStorage.clear();
   location.reload();
 }
+function resetSalesOnly() {
+  if (!verifyPin()) return;
+  if (!confirm("Reset all sales logs, Z-reports, and receipt numbers to KES 0? Your stock items and prices will NOT be changed.")) return;
+  state.activeShiftSales = [];
+  state.salesArchive = [];
+  state.zReports = [];
+  state.dailyReceiptSeq = 1;
+  state.lastActiveDate = getTodayStr();
+  saveLocalState();
+  updateStatsUI();
+  pushToCloud();
+  alert("Sales logs and receipt numbers reset to KES 0. Stock items kept intact.");
+}
+
 const FIREBASE_API_KEY = "AIzaSyCiQjXQ1WmwmouuNY6wGSLV74UevLWL3hY";
 let firebaseIdToken = localStorage.getItem("jayrin_id_token") || "";
 let firebaseRefreshToken = localStorage.getItem("jayrin_refresh_token") || "";
